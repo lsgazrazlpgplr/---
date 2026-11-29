@@ -1,0 +1,23 @@
+.root { -fx-background-color: #1e1f2b; -fx-font-family: "Segoe UI"; -fx-font-size: 14px; }
+.label { -fx-text-fill: #e8e9f3; }
+.title { -fx-font-size: 28px; -fx-font-weight: bold; }
+.caption { -fx-text-fill: #8e91ad; -fx-font-size: 12px; }
+.value { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #ffffff; }
+.error { -fx-text-fill: #ff6b6b; }
+.card { -fx-background-color: #2b2d3e; -fx-background-radius: 16; -fx-padding: 16; }
+.combo-box-popup .list-cell:hover { -fx-background-color: #3d4060; }
+.list-cell:selected { -fx-background-color: #3d4060; }
+.combo-box-popup .list-view { -fx-background-color: #2b2d3e; }
+.combo-box-popup .list-cell { -fx-text-fill: white; -fx-background-color: #2b2d3e; }
+.combo-box-popup .list-cell:filled:hover { -fx-background-color: #3d4060; }
+.primary-button { -fx-background-color: linear-gradient(to right, #6c63ff, #3ec1d3); -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 12; -fx-pref-height: 44px; -fx-cursor: hand; }
+.primary-button:hover { -fx-opacity: 0.9; }
+.swap-button { -fx-background-color: #2b2d3e; -fx-text-fill: white; -fx-background-radius: 20; -fx-cursor: hand; }
+.list-view { -fx-background-color: #2b2d3e; -fx-background-radius: 16; }
+.list-cell { -fx-background-color: transparent; -fx-text-fill: white; -fx-padding: 8 12 8 12; }
+.list-cell:filled:selected { -fx-background-color: #3d4060; }
+.route-station { -fx-font-weight: bold; -fx-font-size: 15px; }
+.route-sub { -fx-text-fill: #8e91ad; -fx-font-size: 12px; }
+.ride-toggle { -fx-text-fill: #7fb4ff; -fx-font-size: 13px; -fx-cursor: hand; }
+.timeline-scroll { -fx-background-color: transparent; -fx-background: transparent; }
+.timeline-scroll > .viewport { -fx-background-color: transparent; }
