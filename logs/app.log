@@ -49,3 +49,11 @@
 2026-11-29 20:00:07 [INFO] ru.metro.graph.MetroDataLoader - Загружено станций: 75
 2026-11-29 20:00:08 [INFO] ru.metro.MetroApp - Приложение запущено
 2026-11-29 20:00:39 [INFO] ru.metro.graph.ShortestPathFinder - Маршрут 22 -> 69: 34.0 мин
+2026-11-30 11:52:15 [INFO] ru.metro.graph.MetroDataLoader - Загружено станций: 75
+2026-11-30 11:52:15 [INFO] ru.metro.MetroApp - Приложение запущено
+2026-11-30 11:52:19 [INFO] ru.metro.graph.ShortestPathFinder - Маршрут 40 -> 56: 21.0 мин
+2026-11-30 11:52:43 [INFO] ru.metro.graph.MetroDataLoader - Загружено станций: 75
+2026-11-30 11:52:44 [INFO] ru.metro.graph.ShortestPathFinder - Маршрут 5 -> 5: 0.0 мин
+2026-11-30 11:52:44 [INFO] ru.metro.graph.ShortestPathFinder - Маршрут 0 -> 36: 48.5 мин
+2026-11-30 11:52:44 [INFO] ru.metro.graph.ShortestPathFinder - Маршрут 48 -> 37: 36.0 мин
+2026-11-30 11:52:44 [INFO] ru.metro.graph.ShortestPathFinder - Маршрут 19 -> 72: 51.0 мин
