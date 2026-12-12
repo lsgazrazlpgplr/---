@@ -171,6 +171,7 @@ metro-spb/
 │       └── java/
 │           └── ru/metro/graph/
 │               └── ShortestPathFinderTest.java
+│               └── MetroGraphValidationTest.java
 ├── build.gradle
 └── settings.gradle
 ```
