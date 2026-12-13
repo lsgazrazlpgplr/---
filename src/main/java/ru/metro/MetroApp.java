@@ -37,18 +37,40 @@ import ru.metro.ui.RouteTimelineView;
 /** Графический интерфейс поиска кратчайшего маршрута в метро Санкт-Петербурга. */
 public class MetroApp extends Application {
 
+    /** Журнал событий приложения. */
     private static final Logger LOGGER = LogManager.getLogger(MetroApp.class);
+
+    /** Текст-заполнитель, пока маршрут не рассчитан. */
     private static final String EMPTY_VALUE = "—";
 
+    /** Выпадающий список станции отправления. */
     private final ComboBox<Station> fromBox = new ComboBox<>();
+
+    /** Выпадающий список станции назначения. */
     private final ComboBox<Station> toBox = new ComboBox<>();
+
+    /** Метка со временем в пути. */
     private final Label timeValue = new Label(EMPTY_VALUE);
+
+    /** Метка с числом пересадок. */
     private final Label transfersValue = new Label(EMPTY_VALUE);
+
+    /** Метка с числом перегонов. */
     private final Label stopsValue = new Label(EMPTY_VALUE);
+
+    /** Метка для сообщений пользователю. */
     private final Label messageLabel = new Label();
+
+    /** Карточка с результатами расчёта. */
     private final VBox resultCard = new VBox(12);
+
+    /** Поисковик маршрутов. */
     private ShortestPathFinder finder;
+
+    /** Интерактивная схема метрополитена. */
     private MetroMapView mapView;
+
+    /** Вертикальная лента маршрута. */
     private RouteTimelineView timelineView;
 
     /**

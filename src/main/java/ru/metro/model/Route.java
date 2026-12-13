@@ -11,7 +11,13 @@ import java.util.stream.IntStream;
  */
 public record Route(List<Station> stations, double totalMinutes) {
 
-    /** Создаёт маршрут и делает список станций неизменяемым. */
+    /**
+     * Создаёт маршрут и делает список станций неизменяемым.
+     *
+     * @param stations     станции маршрута по порядку
+     * @param totalMinutes общее время в минутах
+     */
+
     public Route {
         stations = List.copyOf(stations);
     }

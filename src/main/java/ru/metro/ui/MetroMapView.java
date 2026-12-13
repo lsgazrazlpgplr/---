@@ -36,37 +36,94 @@ import java.util.function.Consumer;
 /** Интерактивная схема метро: перемещение, масштабирование, выбор станций, подсветка маршрута. */
 public class MetroMapView extends Pane {
 
+    /** Цвет фона схемы. */
     private static final Color BACKGROUND = Color.web("#232536");
+
+    /** Цвет подписей станций. */
     private static final Color LABEL_COLOR = Color.web("#e8e9f3");
+
+    /** Минимальный масштаб схемы. */
     private static final double MIN_SCALE = 0.35;
+
+    /** Максимальный масштаб схемы. */
     private static final double MAX_SCALE = 4.0;
+
+    /** Максимальный масштаб при автоматической подгонке. */
     private static final double MAX_FIT_SCALE = 2.0;
+
+    /** Масштаб, начиная с которого показываются подписи всех станций. */
     private static final double LABEL_SCALE = 1.1;
+
+    /** Радиус в пикселях для выбора станции мышью. */
     private static final double HIT_RADIUS = 14;
+
+    /** Смещение в пикселях, после которого действие считается перетаскиванием. */
     private static final double DRAG_THRESHOLD = 4;
+
+    /** Отступ при автоматической подгонке схемы под окно. */
     private static final double FIT_PADDING = 70;
 
+    /** Граф метро, отображаемый на схеме. */
     private final MetroGraph graph;
+
+    /** Пары станций, соединённых рёбрами. */
     private final List<Station[]> connections;
+
+    /** Холст для отрисовки схемы. */
     private final Canvas canvas = new Canvas();
+
+    /** Текущий масштаб схемы. */
     private final DoubleProperty scale = new SimpleDoubleProperty(0.6);
+
+    /** Смещение схемы по оси X. */
     private final DoubleProperty offsetX = new SimpleDoubleProperty();
+
+    /** Смещение схемы по оси Y. */
     private final DoubleProperty offsetY = new SimpleDoubleProperty();
+
+    /** Прогресс анимации маршрута от 0 до 1. */
     private final DoubleProperty progress = new SimpleDoubleProperty(1);
 
+    /** Станции текущего маршрута. */
     private List<Station> route = List.of();
+
+    /** Станция отправления. */
     private Station start;
+
+    /** Станция назначения. */
     private Station end;
+
+    /** Станция под курсором. */
     private Station hovered;
+
+    /** Обработчик клика по станции. */
     private Consumer<Station> onStationClicked = station -> { };
+
+    /** Обработчик клика по пустому месту схемы. */
     private Runnable onBackgroundClicked = () -> { };
+
+    /** Анимация перемещения камеры. */
     private Timeline viewAnimation;
+
+    /** Анимация построения маршрута. */
     private Timeline routeAnimation;
+
+    /** Координата X нажатия кнопки мыши. */
     private double pressX;
+
+    /** Координата Y нажатия кнопки мыши. */
     private double pressY;
+
+    /** Предыдущая координата X при перетаскивании. */
     private double lastX;
+
+    /** Предыдущая координата Y при перетаскивании. */
     private double lastY;
+
+    /** Признак того, что схема перетаскивается, а не нажата. */
     private boolean dragged;
+
+    /** Признак того, что схема уже подогнана под размер окна. */
     private boolean fitted;
 
     /**

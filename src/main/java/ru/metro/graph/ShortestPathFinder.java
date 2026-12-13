@@ -12,9 +12,13 @@ import java.util.LinkedList;
 /** Поиск кратчайшего по времени пути алгоритмом Дейкстры на матрице смежности. */
 public class ShortestPathFinder {
 
+    /** Журнал событий поиска маршрута. */
     private static final Logger LOGGER = LogManager.getLogger(ShortestPathFinder.class);
+
+    /** Признак отсутствия предыдущей станции в массиве prev. */
     private static final int NO_PREVIOUS = -1;
 
+    /** Граф метро, в котором ищется маршрут. */
     private final MetroGraph graph;
 
     /**

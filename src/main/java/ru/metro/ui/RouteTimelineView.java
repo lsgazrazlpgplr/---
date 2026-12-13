@@ -22,10 +22,16 @@ import java.util.stream.IntStream;
 /** Вертикальная схема маршрута: отправление, пересадки, прибытие и сворачиваемые перегоны. */
 public class RouteTimelineView extends VBox {
 
+    /** Толщина цветной линии маршрута. */
     private static final double LINE_WIDTH = 5;
+
+    /** Ширина колонки с маркерами станций. */
     private static final double MARKER_WIDTH = 26;
+
+    /** Цвет фона панели для пустых маркеров пересадок. */
     private static final String PAGE_BACKGROUND = "#1e1f2b";
 
+    /** Граф метро, из которого берётся время перегонов и пересадок. */
     private final MetroGraph graph;
 
     /**

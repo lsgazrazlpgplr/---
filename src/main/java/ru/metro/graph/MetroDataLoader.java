@@ -14,20 +14,35 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /** Загружает станции и перегоны из CSV-файлов в resources и строит граф. */
 public class MetroDataLoader {
 
+    /** Журнал событий загрузчика. */
     private static final Logger LOGGER = LogManager.getLogger(MetroDataLoader.class);
 
+    /** Разделитель полей в CSV-файлах. */
     private static final String SEPARATOR = ";";
+
+    /** Ожидаемое число столбцов в строке станции. */
     private static final int STATION_COLUMNS = 7;
+
+    /** Ожидаемое число столбцов в строке перегона. */
     private static final int EDGE_COLUMNS = 4;
+
+    /** Тип связи «перегон». */
     private static final String TYPE_RIDE = "ride";
+
+    /** Тип связи «пересадка». */
     private static final String TYPE_TRANSFER = "transfer";
+
+    /** Допустимый формат цвета линии: #RRGGBB. */
+    private static final Pattern COLOR_PATTERN = Pattern.compile("^#[0-9A-Fa-f]{6}$");
 
     /**
      * Загружает граф метро из двух CSV-файлов.
@@ -45,6 +60,12 @@ public class MetroDataLoader {
         return new MetroGraph(stations, matrix);
     }
 
+    /**
+     * Читает и проверяет список станций из файла.
+     *
+     * @param resource путь к файлу станций
+     * @return станции в порядке файла
+     */
     private List<Station> readStations(String resource) {
         List<Station> stations = readDataLines(resource).stream()
                 .map(this::parseStation)
@@ -54,20 +75,41 @@ public class MetroDataLoader {
         return stations;
     }
 
+    /**
+     * Разбирает одну строку файла станций.
+     *
+     * @param line строка вида id;name;line;lineName;color;x;y
+     * @return станция
+     */
     private Station parseStation(String line) {
         String[] parts = line.split(SEPARATOR, -1);
         if (parts.length < STATION_COLUMNS) {
             throw new MetroDataException("Некорректная строка станции: " + line);
         }
+        String name = parts[1].trim();
+        String color = parts[4].trim();
+        if (name.isEmpty()) {
+            throw new MetroDataException("Пустое название станции: " + line);
+        }
+        if (!COLOR_PATTERN.matcher(color).matches()) {
+            throw new MetroDataException("Цвет должен быть в формате #RRGGBB: " + line);
+        }
         try {
-            return new Station(Integer.parseInt(parts[0].trim()), parts[1].trim(),
-                    Integer.parseInt(parts[2].trim()), parts[3].trim(), parts[4].trim(),
+            return new Station(Integer.parseInt(parts[0].trim()), name,
+                    Integer.parseInt(parts[2].trim()), parts[3].trim(), color,
                     parseCoordinate(parts[5], line), parseCoordinate(parts[6], line));
         } catch (NumberFormatException e) {
             throw new MetroDataException("Ошибка числа в строке станции: " + line, e);
         }
     }
 
+    /**
+     * Разбирает координату станции.
+     *
+     * @param text текст с числом
+     * @param line исходная строка для сообщения об ошибке
+     * @return значение координаты
+     */
     private double parseCoordinate(String text, String line) {
         double value;
         try {
@@ -81,6 +123,11 @@ public class MetroDataLoader {
         return value;
     }
 
+    /**
+     * Проверяет, что идентификаторы станций идут подряд с нуля.
+     *
+     * @param stations список станций
+     */
     private void checkSequentialIds(List<Station> stations) {
         for (int i = 0; i < stations.size(); i++) {
             if (stations.get(i).id() != i) {
@@ -89,6 +136,11 @@ public class MetroDataLoader {
         }
     }
 
+    /**
+     * Проверяет, что названия станций не повторяются.
+     *
+     * @param stations список станций
+     */
     private void checkUniqueNames(List<Station> stations) {
         Map<String, Integer> seen = new HashMap<>();
         for (Station station : stations) {
@@ -99,10 +151,22 @@ public class MetroDataLoader {
         }
     }
 
+    /**
+     * Приводит название станции к виду для сравнения.
+     *
+     * @param name исходное название
+     * @return название без пробелов по краям в нижнем регистре
+     */
     private String normalizeName(String name) {
-        return name.trim().toLowerCase(java.util.Locale.ROOT);
+        return name.trim().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * Создаёт матрицу без рёбер с нулевой диагональю.
+     *
+     * @param size количество станций
+     * @return заготовка матрицы смежности
+     */
     private double[][] createEmptyMatrix(int size) {
         double[][] matrix = new double[size][size];
         for (double[] row : matrix) {
@@ -112,6 +176,13 @@ public class MetroDataLoader {
         return matrix;
     }
 
+    /**
+     * Заполняет матрицу рёбрами из строк файла перегонов.
+     *
+     * @param matrix    матрица смежности
+     * @param stations  список станций
+     * @param edgeLines строки файла перегонов
+     */
     private void fillMatrix(double[][] matrix, List<Station> stations, List<String> edgeLines) {
         Map<String, Station> byName = new HashMap<>();
         for (Station station : stations) {
@@ -122,6 +193,13 @@ public class MetroDataLoader {
         }
     }
 
+    /**
+     * Добавляет в матрицу одно двустороннее ребро по строке файла.
+     *
+     * @param matrix матрица смежности
+     * @param byName станции по нормализованным названиям
+     * @param line   строка вида from;to;minutes;type
+     */
     private void addEdge(double[][] matrix, Map<String, Station> byName, String line) {
         String[] parts = line.split(SEPARATOR, -1);
         if (parts.length < EDGE_COLUMNS) {
@@ -129,13 +207,23 @@ public class MetroDataLoader {
         }
         Station from = findStation(byName, parts[0]);
         Station to = findStation(byName, parts[1]);
+        if (from.id() == to.id()) {
+            throw new MetroDataException("Связь соединяет станцию саму с собой: " + line);
+        }
         double minutes = parseMinutes(parts[2], line);
-        String type = parts[3].trim().toLowerCase(java.util.Locale.ROOT);
+        String type = parts[3].trim().toLowerCase(Locale.ROOT);
         checkEdgeType(type, from, to, line);
         matrix[from.id()][to.id()] = minutes;
         matrix[to.id()][from.id()] = minutes;
     }
 
+    /**
+     * Находит станцию по названию.
+     *
+     * @param byName станции по нормализованным названиям
+     * @param name   название станции из файла
+     * @return найденная станция
+     */
     private Station findStation(Map<String, Station> byName, String name) {
         Station station = byName.get(normalizeName(name));
         if (station == null) {
@@ -144,6 +232,13 @@ public class MetroDataLoader {
         return station;
     }
 
+    /**
+     * Разбирает время перегона и проверяет, что оно конечное и положительное.
+     *
+     * @param text текст с числом
+     * @param line исходная строка для сообщения об ошибке
+     * @return время в минутах
+     */
     private double parseMinutes(String text, String line) {
         double minutes;
         try {
@@ -157,6 +252,14 @@ public class MetroDataLoader {
         return minutes;
     }
 
+    /**
+     * Проверяет, что тип связи допустим и соответствует линиям станций.
+     *
+     * @param type тип связи из файла
+     * @param from станция отправления
+     * @param to   станция назначения
+     * @param line исходная строка для сообщения об ошибке
+     */
     private void checkEdgeType(String type, Station from, Station to, String line) {
         if (!TYPE_RIDE.equals(type) && !TYPE_TRANSFER.equals(type)) {
             throw new MetroDataException("Неизвестный тип связи: " + type + " в строке " + line);
@@ -170,6 +273,12 @@ public class MetroDataLoader {
         }
     }
 
+    /**
+     * Читает строки файла из resources, пропуская заголовок и пустые строки.
+     *
+     * @param resource путь к файлу в resources
+     * @return строки с данными
+     */
     private List<String> readDataLines(String resource) {
         try (InputStream in = MetroDataLoader.class.getResourceAsStream(resource)) {
             if (in == null) {
