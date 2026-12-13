@@ -4,7 +4,8 @@
 
 Приложение представляет транспортную сеть метро в виде взвешенного неориентированного графа: станции являются вершинами, а перегоны и пересадки — рёбрами. Весом ребра считается время перемещения в минутах. Для поиска маршрута используется алгоритм Дейкстры.
 
-javadoс:  http://localhost:63342/metro-spb/build/docs/javadoc/ru/metro/package-summary.html
+javadoс: http://localhost:63342/metro-spb/build/docs/javadoc/index.html?_ijt=gl2o7jcmq0729ekhrkeh8ucihv&_ij_reload=RELOAD_ON_SAVE
+
 
 ## Технологии
 
